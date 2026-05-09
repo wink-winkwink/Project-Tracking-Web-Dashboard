@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.40.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #161920;
+    --surface2: #1e2128;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #f0a840;
+    --accent2: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+
+  .top-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--surface2); border-color: rgba(255,255,255,0.2); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1000;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #f5b83d; border-color: #f5b83d; }
+
+  .main { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    margin-bottom: 4px;
+  }
+  .page-sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .stat-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-accent { color: var(--accent); }
+  .stat-green { color: var(--green); }
+  .stat-red { color: var(--red); }
+  .stat-blue { color: var(--accent2); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active, .filter-btn:hover { background: var(--surface2); color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  .search-wrap { position: relative; }
+  .search-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px 7px 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    width: 200px;
+    transition: border-color 0.15s;
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent2); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; pointer-events: none; }
+
+  .projects-table { width: 100%; border-collapse: collapse; }
+
+  .projects-table thead th {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .projects-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    cursor: pointer;
+  }
+  .projects-table tbody tr:hover { background: var(--surface); }
+
+  .projects-table tbody td { padding: 14px; vertical-align: middle; }
+
+  .project-name-cell { min-width: 200px; }
+  .proj-name { font-weight: 500; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+  .proj-tag { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .s-active   { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .s-active .status-dot { background: #3b82f6; }
+  .s-done     { background: rgba(34,197,94,0.12); color: #86efac; }
+  .s-done .status-dot { background: #22c55e; }
+  .s-paused   { background: rgba(240,168,64,0.12); color: #fcd34d; }
+  .s-paused .status-dot { background: #f0a840; }
+  .s-overdue  { background: rgba(239,68,68,0.12); color: #fca5a5; }
+  .s-overdue .status-dot { background: #ef4444; }
+  .s-planning { background: rgba(167,139,250,0.12); color: #c4b5fd; }
+  .s-planning .status-dot { background: #a78bfa; }
+
+  .priority-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .p-high   { background: rgba(239,68,68,0.12); color: #fca5a5; }
+  .p-medium { background: rgba(240,168,64,0.12); color: #fcd34d; }
+  .p-low    { background: rgba(34,197,94,0.12); color: #86efac; }
+
+  .progress-cell { min-width: 140px; }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; margin-bottom: 4px; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .progress-pct { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .date-cell { font-family: 'DM Mono', monospace; font-size: 12px; white-space: nowrap; }
+  .date-past { color: var(--red); }
+  .date-soon { color: var(--accent); }
+  .date-ok { color: var(--muted); }
+
+  .row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+  tr:hover .row-actions { opacity: 1; }
+  .icon-btn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .icon-btn.del:hover { color: var(--red); border-color: rgba(239,68,68,0.4); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    transform: translateY(12px);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .form-row { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent2); }
+  .form-select option { background: #1e2128; }
+  .form-textarea { resize: vertical; min-height: 70px; }
+
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .range-wrap { display: flex; align-items: center; gap: 12px; }
+  .range-wrap input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+  .range-val { font-family: 'DM Mono', monospace; font-size: 13px; min-width: 38px; text-align: right; }
+
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 20px 16px; }
+    .top-bar { padding: 14px 16px; }
+    .hide-mobile { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">
+    <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+    Project<span>Track</span>
+  </div>
+  <div class="top-actions">
+    <div class="search-wrap">
+      <i class="ti ti-search search-icon" aria-hidden="true"></i>
+      <input class="search-input" type="text" id="searchInput" placeholder="Search projects…">
+    </div>
+    <button class="btn btn-primary" onclick="openModal()">
+      <i class="ti ti-plus" aria-hidden="true"></i> New Project
+    </button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-title">Projects</div>
+  <div class="page-sub" id="dateDisplay"></div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <div class="toolbar">
+    <div class="filters" id="filterBtns"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="projects-table" role="table" aria-label="Project list">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Progress</th>
+          <th class="hide-mobile">Due Date</th>
+          <th class="hide-mobile">Owner</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="projectsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitle">New Project</span>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Close"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Project Name</label>
+      <input class="form-input" id="fName" type="text" placeholder="e.g. Website Redesign">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Tag / Category</label>
+      <input class="form-input" id="fTag" type="text" placeholder="e.g. frontend, marketing">
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="fStatus">
+          <option value="planning">Planning</option>
+          <option value="active">In Progress</option>
+          <option value="paused">On Hold</option>
+          <option value="done">Completed</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="fPriority">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:16px">
+      <label class="form-label">Progress — <span id="progressLabel">0</span>%</label>
+      <div class="range-wrap">
+        <input type="range" id="fProgress" min="0" max="100" value="0" step="5"
+          oninput="document.getElementById('progressLabel').textContent=this.value">
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="fDue" type="date">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Owner</label>
+        <input class="form-input" id="fOwner" type="text" placeholder="e.g. Alex K.">
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">
+        <i class="ti ti-check" aria-hidden="true"></i> Save Project
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUSES = {
+  active:   { label: 'In Progress', cls: 's-active' },
+  done:     { label: 'Completed',   cls: 's-done' },
+  paused:   { label: 'On Hold',     cls: 's-paused' },
+  overdue:  { label: 'Overdue',     cls: 's-overdue' },
+  planning: { label: 'Planning',    cls: 's-planning' },
+};
+const PRIORITY = {
+  high:   { label: 'High',   cls: 'p-high' },
+  medium: { label: 'Medium', cls: 'p-medium' },
+  low:    { label: 'Low',    cls: 'p-low' },
+};
+const PROGRESS_COLORS = p =>
+  p >= 75 ? '#22c55e' : p >= 40 ? '#3b82f6' : '#f0a840';
+
+const DEFAULT_PROJECTS = [
+  { id:1, name:'Website Redesign', tag:'frontend', status:'active', priority:'high', progress:65, due:'2026-05-25', owner:'Sarah L.' },
+  { id:2, name:'Mobile App MVP', tag:'product', status:'active', priority:'high', progress:40, due:'2026-06-15', owner:'Tom B.' },
+  { id:3, name:'API Integration', tag:'backend', status:'paused', priority:'medium', progress:20, due:'2026-05-20', owner:'Alex K.' },
+  { id:4, name:'Q2 Marketing Campaign', tag:'marketing', status:'done', priority:'low', progress:100, due:'2026-04-30', owner:'Mia R.' },
+  { id:5, name:'Database Migration', tag:'infra', status:'overdue', priority:'high', progress:55, due:'2026-04-20', owner:'Raj P.' },
+  { id:6, name:'Brand Identity Update', tag:'design', status:'planning', priority:'medium', progress:0, due:'2026-07-01', owner:'Sophie T.' },
+];
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('projecttrack_data');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return null;
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('projecttrack_data', JSON.stringify({ projects, nextId }));
+  } catch(e) {}
+}
+
+const saved = loadData();
+let projects = saved ? saved.projects : DEFAULT_PROJECTS;
+let nextId = saved ? saved.nextId : 7;
+let editingId = null;
+let filter = 'all';
+
+document.getElementById('dateDisplay').textContent =
+  new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  return projects.filter(p => {
+    const matchFilter = filter === 'all' || p.status === filter;
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.tag||'').toLowerCase().includes(q) || (p.owner||'').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+}
+
+function renderStats() {
+  const total = projects.length;
+  const active = projects.filter(p=>p.status==='active').length;
+  const done = projects.filter(p=>p.status==='done').length;
+  const overdue = projects.filter(p=>p.status==='overdue').length;
+  const avgProg = total ? Math.round(projects.reduce((s,p)=>s+p.progress,0)/total) : 0;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Projects</div>
+      <div class="stat-val stat-accent">${total}</div>
+      <div class="stat-sub">Across all statuses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-val stat-blue">${active}</div>
+      <div class="stat-sub">Active work</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed</div>
+      <div class="stat-val stat-green">${done}</div>
+      <div class="stat-sub">Shipped ✓</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-val ${overdue>0?'stat-red':'stat-green'}">${overdue}</div>
+      <div class="stat-sub">Avg progress: ${avgProg}%</div>
+    </div>
+  `;
+}
+
+function renderFilters() {
+  const counts = { all: projects.length };
+  Object.keys(STATUSES).forEach(s => { counts[s] = projects.filter(p=>p.status===s).length; });
+  const tabs = [['all','All'],...Object.entries(STATUSES).map(([k,v])=>[k,v.label])];
+  document.getElementById('filterBtns').innerHTML = tabs.map(([key,label]) =>
+    `<button class="filter-btn ${filter===key?'active':''}" onclick="setFilter('${key}')">${label} <span style="opacity:0.5">${counts[key]||0}</span></button>`
+  ).join('');
+}
+
+function setFilter(f) { filter = f; render(); }
+
+function dateClass(dateStr) {
+  if (!dateStr) return 'date-ok';
+  const d = new Date(dateStr), now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = (d - now) / 86400000;
+  if (diff < 0) return 'date-past';
+  if (diff < 7) return 'date-soon';
+  return 'date-ok';
+}
+
+function formatDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+function renderTable() {
+  const list = getFiltered();
+  const tbody = document.getElementById('projectsBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <div class="empty-icon"><i class="ti ti-folder-off"></i></div>
+      <p>No projects found</p>
+    </div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(p => {
+    const s = STATUSES[p.status] || STATUSES.planning;
+    const pr = PRIORITY[p.priority] || PRIORITY.medium;
+    const color = PROGRESS_COLORS(p.progress);
+    const dc = dateClass(p.due);
+    return `
+    <tr onclick="editProject(${p.id})" role="row">
+      <td class="project-name-cell">
+        <div class="proj-name">${esc(p.name)}</div>
+        ${p.tag ? `<div class="proj-tag">#${esc(p.tag)}</div>` : ''}
+      </td>
+      <td><span class="status-badge ${s.cls}"><span class="status-dot"></span>${s.label}</span></td>
+      <td><span class="priority-badge ${pr.cls}">${pr.label}</span></td>
+      <td class="progress-cell">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width:${p.progress}%;background:${color}"></div>
+        </div>
+        <div class="progress-pct">${p.progress}%</div>
+      </td>
+      <td class="date-cell hide-mobile">
+        <span class="${dc}">${formatDate(p.due)}</span>
+      </td>
+      <td class="hide-mobile" style="color:var(--muted);font-size:13px">${esc(p.owner||'—')}</td>
+      <td>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="editProject(${p.id})" aria-label="Edit"><i class="ti ti-edit"></i></button>
+          <button class="icon-btn del" onclick="deleteProject(${p.id})" aria-label="Delete"><i class="ti ti-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() { renderStats(); renderFilters(); renderTable(); }
+
+function openModal(p) {
+  editingId = p ? p.id : null;
+  document.getElementById('modalTitle').textContent = p ? 'Edit Project' : 'New Project';
+  document.getElementById('fName').value = p?.name || '';
+  document.getElementById('fTag').value = p?.tag || '';
+  document.getElementById('fStatus').value = p?.status || 'planning';
+  document.getElementById('fPriority').value = p?.priority || 'medium';
+  document.getElementById('fProgress').value = p?.progress || 0;
+  document.getElementById('progressLabel').textContent = p?.progress || 0;
+  document.getElementById('fDue').value = p?.due || '';
+  document.getElementById('fOwner').value = p?.owner || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function editProject(id) {
+  const p = projects.find(x=>x.id===id);
+  if (p) openModal(p);
+}
+
+function deleteProject(id) {
+  if (confirm('Delete this project?')) {
+    projects = projects.filter(x=>x.id!==id);
+    saveData();
+    render();
+  }
+}
+
+function saveProject() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { document.getElementById('fName').focus(); return; }
+  const data = {
+    name,
+    tag: document.getElementById('fTag').value.trim(),
+    status: document.getElementById('fStatus').value,
+    priority: document.getElementById('fPriority').value,
+    progress: parseInt(document.getElementById('fProgress').value),
+    due: document.getElementById('fDue').value,
+    owner: document.getElementById('fOwner').value.trim(),
+  };
+  if (editingId) {
+    projects = projects.map(p => p.id===editingId ? {...p,...data} : p);
+  } else {
+    projects.push({ id: nextId++, ...data });
+  }
+  saveData();
+  closeModal();
+  render();
+}
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
